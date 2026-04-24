@@ -11,8 +11,6 @@ class AuthController extends Controller
 {
     public function login(Request $request)
     {
-        // $user = User::where('username', $request->username)->first();
-        // dd($user);
         $request->validate([
             'username' => 'required',
             'password' => 'required'
@@ -22,13 +20,6 @@ class AuthController extends Controller
             ->where('username', $request->username)
             ->where('is_active', true)
             ->first();
-        // dd(
-        //     $request->password,
-        //     $user?->password,
-        //     $user ? \Illuminate\Support\Facades\Hash::check($request->password, $user->password) : 'user null'
-        // );
-
-
 
         if (!$user || !Hash::check($request->password, $user->password)) {
             return response()->json([
@@ -36,11 +27,15 @@ class AuthController extends Controller
             ], 401);
         }
 
+        // Hapus token lama (optional, biar 1 device 1 token)
+        $user->tokens()->delete();
+
         $token = $user->createToken('auth_token')->plainTextToken;
 
         return response()->json([
             'message' => 'Login berhasil',
-            'token' => $token,
+            'access_token' => $token,
+            'token_type' => 'Bearer',
             'user' => $user
         ]);
     }
