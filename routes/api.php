@@ -23,25 +23,58 @@ use App\Http\Controllers\Api\KelompokEdukasiController;
 
 
 // AUTH
-Route::post('/login', [AuthController::class, 'login']);
+// Route::post('/login', [AuthController::class, 'login']);
 
-Route::middleware('auth:sanctum')->group(function () {
-    Route::get('/me', [AuthController::class, 'me']);
-    Route::post('/logout', [AuthController::class, 'logout']);
-});
+// Route::middleware('auth:sanctum')->group(function () {
+//     Route::get('/me', [AuthController::class, 'me']);
+//     Route::post('/logout', [AuthController::class, 'logout']);
+// });
 
-Route::prefix('ppid')->group(function () {
-    Route::get('/', [PpidController::class, 'index']);       // list + search
-    Route::get('/{id}', [PpidController::class, 'show']);    // detail
-    Route::post('/', [PpidController::class, 'store']);      // create
-    Route::put('/{id}', [PpidController::class, 'update']);  // update
-    Route::delete('/{id}', [PpidController::class, 'destroy']); // delete
-});
+// Route::prefix('ppid')->group(function () {
+//     Route::get('/', [PpidController::class, 'index']);       // list + search
+//     Route::get('/{id}', [PpidController::class, 'show']);    // detail
+//     Route::post('/', [PpidController::class, 'store']);      // create
+//     Route::put('/{id}', [PpidController::class, 'update']);  // update
+//     Route::delete('/{id}', [PpidController::class, 'destroy']); // delete
+// });
 
-Route::prefix('kelompok-edukasi')->group(function () {
-    Route::get('/', [KelompokEdukasiController::class, 'index']);
-    Route::get('/{id}', [KelompokEdukasiController::class, 'show']);
-    Route::post('/', [KelompokEdukasiController::class, 'store']);
-    Route::put('/{id}', [KelompokEdukasiController::class, 'update']);
-    Route::delete('/{id}', [KelompokEdukasiController::class, 'destroy']);
+//     Route::prefix('kelompok-edukasi')->group(function () {
+//         Route::get('/', [KelompokEdukasiController::class, 'index']);
+//         Route::get('/{id}', [KelompokEdukasiController::class, 'show']);
+//         Route::post('/', [KelompokEdukasiController::class, 'store']);
+//         Route::put('/{id}', [KelompokEdukasiController::class, 'update']);
+//         Route::delete('/{id}', [KelompokEdukasiController::class, 'destroy']);
+//     });
+
+Route::prefix('v1')->group(function () {
+
+    // ======================
+    // AUTH (PUBLIC)
+    // ======================
+    Route::post('/login', [AuthController::class, 'login']);
+
+    // ======================
+    // AUTH (PROTECTED)
+    // ======================
+    Route::middleware('auth:sanctum')->group(function () {
+
+        Route::get('/me', [AuthController::class, 'me']);
+        Route::post('/logout', [AuthController::class, 'logout']);
+
+        // ======================
+        // PPID
+        // ======================
+        Route::prefix('ppid')->group(function () {
+            Route::get('/', [PpidController::class, 'index']);       // list + search
+            Route::get('/{id}', [PpidController::class, 'show']);    // detail
+            Route::post('/', [PpidController::class, 'store']);      // create
+            Route::put('/{id}', [PpidController::class, 'update']);  // update
+            Route::delete('/{id}', [PpidController::class, 'destroy']); // delete
+        });
+
+        // ======================
+        // KELOMPOK EDUKASI
+        // ======================
+        Route::apiResource('kelompok-edukasi', KelompokEdukasiController::class);
+    });
 });
